@@ -3,7 +3,7 @@
 A Kotlin + Jetpack Compose Android wrapper for the existing UChat website at https://uchat.zite.so.
 
 - Package: `com.siege.uchat`
-- Minimum Android: 9 (API 28)
+- Minimum Android: 12 (API 31)
 - Website UI and features remain served by the existing UChat platform.
 - JavaScript, DOM storage and cookies are enabled for the web application and sign-in flow.
 - WebView's local cache is enabled for previously visited resources.
