@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "com.siege.uchat"
-        minSdk = 28
+        minSdk = 31
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
