@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.*
 import android.net.ConnectivityManager
-import android.net.NetworkInfo
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -38,10 +38,10 @@ class MainActivity : Activity() {
 
     private fun hasInternet(): Boolean {
         val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
-        @Suppress("DEPRECATION")
-        val info: NetworkInfo? = cm.activeNetworkInfo
-        @Suppress("DEPRECATION")
-        return info?.isConnected == true
+        val network = cm.activeNetwork ?: return false
+        val capabilities = cm.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
     private fun refreshConnectionState() {
@@ -174,7 +174,15 @@ class MainActivity : Activity() {
         }
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState)
-            refreshConnectionState()
+            if (hasInternet()) {
+                // A restored WebView may contain the offline MHTML snapshot.
+                // Always request the live site when validated Internet is available.
+                showingOfflineView = false
+                offlineBanner.visibility = View.GONE
+                web.loadUrl(liveUrl)
+            } else {
+                refreshConnectionState()
+            }
         } else if (hasInternet()) {
             web.loadUrl(liveUrl)
         } else {
